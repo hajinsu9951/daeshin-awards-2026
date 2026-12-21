@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 대신고×대전과학고 학생 수상작</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#13553a; --green-2:#1f7a52; --ink:#16201b; --muted:#5d6b63; --line:#dfe6e1;
+    --bg:#f6f8f6; --card:#fff; --gold:#b8892b;
+    --a:#2f6fdf; --b:#1f8a5b; --c:#c2642b; --d:#7a4fc2; --e:#c23b5a; --f:#5e6b78;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  header{background:var(--green);color:#fff}
+  .top{display:flex;align-items:center;gap:14px;padding:18px 0 0}
+  .top img{width:44px;height:44px;border-radius:50%;background:#fff;padding:2px}
+  .top .org{font-size:14px;opacity:.85;letter-spacing:.02em}
+  .hero{padding:26px 0 30px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end}
+  h1{font-size:clamp(26px,4vw,40px);line-height:1.25;margin:0;font-weight:900;letter-spacing:-.02em}
+  .hero p{margin:10px 0 0;opacity:.88;font-size:15px}
+  .event{border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:12px 16px;font-size:14px;min-width:240px}
+  .event b{display:block;font-size:17px}
+  .cta{display:inline-block;margin-top:12px;background:#fff;color:var(--green);font-weight:700;text-decoration:none;border-radius:999px;padding:9px 18px;font-size:14px}
+  .cta[hidden]{display:none}
+
+  .bar{position:sticky;top:0;z-index:5;background:rgba(246,248,246,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .bar .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-top:12px;padding-bottom:12px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:none;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--muted)}
+  .seg button[aria-pressed="true"]{background:var(--green);color:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}
+  .chip[aria-pressed="true"]{border-color:currentColor;color:var(--k,var(--green));font-weight:700;background:#fff}
+  .search{margin-left:auto;flex:1 1 200px;max-width:280px}
+  .search input{width:100%;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;background:#fff}
+  .count{font-size:13px;color:var(--muted)}
+
+  main{padding:28px 0 60px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s}
+  .card:hover,.card:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(19,85,58,.12);outline:none}
+  .thumb{aspect-ratio:16/10;background:var(--k);display:grid;place-items:center;color:#fff;font-size:44px;font-weight:900;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:12px;border-radius:6px;padding:1px 8px;background:#eef3f0;color:var(--muted)}
+  .tag.area{background:color-mix(in srgb,var(--k) 12%,#fff);color:var(--k);font-weight:700}
+  .card h3{margin:2px 0 0;font-size:17px;line-height:1.4}
+  .card .team{font-size:13px;color:var(--muted)}
+  .award{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}
+  .award b{color:var(--gold)}
+
+  .empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:48px 20px;text-align:center;color:var(--muted)}
+  .empty strong{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+
+  dialog{border:0;border-radius:16px;padding:0;width:min(860px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  dialog::backdrop{background:rgba(10,30,20,.55)}
+  .dlg{display:flex;flex-direction:column;max-height:92vh}
+  .dlg-head{padding:20px 24px 14px;border-bottom:1px solid var(--line);position:relative}
+  .dlg-head h2{margin:6px 0 2px;font-size:22px;line-height:1.35}
+  .close{position:absolute;top:12px;right:12px;border:0;background:#eef3f0;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
+  .dlg-body{overflow:auto;padding:18px 24px 24px}
+  .dlg-body img.hero-img{width:100%;border-radius:10px;margin-bottom:16px;max-height:420px;object-fit:contain;background:#f0f3f1}
+  .meta{display:grid;grid-template-columns:90px 1fr;gap:4px 12px;font-size:14px;margin:0 0 16px}
+  .meta dt{color:var(--muted)}
+  .meta dd{margin:0}
+  .dlg-body h4{margin:18px 0 6px;font-size:15px;color:var(--green)}
+  .dlg-body p{margin:0;white-space:pre-line}
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .links a{text-decoration:none;border:1px solid var(--green);color:var(--green);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700}
+  .links a.primary{background:var(--green);color:#fff}
+
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:13px;color:var(--muted)}
+  @media (max-width:720px){
+    .hero{grid-template-columns:1fr}
+    .search{max-width:none;margin-left:0}
+    .bar{position:static}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top"><img src="assets/emblem.jpg" alt="대전대신고등학교 교표"><span class="org">대전대신고등학교 × 대전과학고등학교</span></div>
+    <div class="hero">
+      <div>
+        <h1>2026 학생 수상작 모음</h1>
+        <p>양교 학생들이 올해 교외 대회에서 거둔 성과를 영역별로 모았습니다. 카드를 누르면 탐구 과정과 자료를 볼 수 있습니다.</p>
+      </div>
+      <div class="event">
+        <span>수상작 발표회</span>
+        <b>2027. 2. 16.(화) 17:00~20:00</b>
+        대전대신고 4층 미디어홀 · 1층 스터디 카페
+        <br><a class="cta" id="formLink" href="#" target="_blank" rel="noopener" hidden>사례 제출하기 →</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="seg" role="group" aria-label="학교">
+      <button data-school="" aria-pressed="true">전체</button>
+      <button data-school="대전대신고등학교" aria-pressed="false">대전대신고</button>
+      <button data-school="대전과학고등학교" aria-pressed="false">대전과학고</button>
+    </div>
+    <div class="chips" id="areaChips" role="group" aria-label="영역"></div>
+    <label class="search"><input id="q" type="search" placeholder="작품·대회·팀 검색" aria-label="검색"></label>
+    <span class="count" id="count"></span>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden></div>
+  </div>
+</main>
+
+<dialog id="dlg"><div class="dlg">
+  <div class="dlg-head"><div class="tags" id="dTags"></div><h2 id="dTitle"></h2><div class="team" id="dTeam"></div>
+    <button class="close" id="dClose" aria-label="닫기">×</button></div>
+  <div class="dlg-body" id="dBody"></div>
+</div></dialog>
+
+<footer><div class="wrap">
+  학생 사례는 구글 설문으로 받아 지도교사 확인 후 게시합니다. 학생 이름은 싣지 않고 팀명(동아리명)만 적습니다.
+  <span id="updated"></span>
+</div></footer>
+
+<script>
+const AREAS = [
+  {k:'A', name:'AI·SW·로봇', c:'var(--a)'},
+  {k:'B', name:'과학탐구·환경', c:'var(--b)'},
+  {k:'C', name:'발명·공학 설계', c:'var(--c)'},
+  {k:'D', name:'수학·데이터', c:'var(--d)'},
+  {k:'E', name:'창업·기업가정신', c:'var(--e)'},
+  {k:'F', name:'인문·사회·미디어', c:'var(--f)'},
+];
+const state = {school:'', area:'', q:'', cases:[]};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const areaOf = c => AREAS.find(a => (c.area || '').trim().startsWith(a.k)) || AREAS[5];
+const short = s => (s || '').replace('등학교', '');
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+const safePath = p => /^cases\/[\w-]+\/[\w.-]+$/.test(p || '') ? p : '';
+
+function chips(){
+  const box = $('#areaChips');
+  box.innerHTML = `<button class="chip" data-area="" aria-pressed="true">전체 영역</button>` +
+    AREAS.map(a => `<button class="chip" data-area="${a.k}" style="--k:${a.c}" aria-pressed="false">${a.k}. ${a.name}</button>`).join('');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    state.area = b.dataset.area;
+    box.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render();
+  });
+  document.querySelector('.seg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.school = b.dataset.school;
+    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render();
+  });
+  $('#q').addEventListener('input', e => { state.q = e.target.value.trim().toLowerCase(); render(); });
+}
+
+function render(){
+  const list = state.cases.filter(c =>
+    (!state.school || c.school === state.school) &&
+    (!state.area || areaOf(c).k === state.area) &&
+    (!state.q || [c.title, c.contest, c.team, c.result, c.summary].join(' ').toLowerCase().includes(state.q)));
+  $('#count').textContent = `${list.length}건`;
+  $('#grid').innerHTML = list.map((c, i) => {
+    const a = areaOf(c), img = safePath(c.image);
+    return `<button class="card" data-i="${state.cases.indexOf(c)}" style="--k:${a.c}">
+      <div class="thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : a.k}</div>
+      <div class="body">
+        <div class="tags"><span class="tag area">${a.k}. ${a.name}</span><span class="tag">${esc(short(c.school))}</span></div>
+        <h3>${esc(c.title)}</h3>
+        <div class="team">${esc(c.team)}</div>
+        <div class="award">${esc(c.contest)} · <b>${esc(c.result)}</b></div>
+      </div></button>`;
+  }).join('');
+  const empty = $('#empty');
+  if (!state.cases.length) {
+    empty.hidden = false;
+    empty.innerHTML = '<strong>아직 게시된 수상작이 없습니다.</strong>설문으로 제출한 사례는 지도교사 확인 후 이곳에 올라옵니다.';
+  } else if (!list.length) {
+    empty.hidden = false;
+    empty.innerHTML = '<strong>조건에 맞는 수상작이 없습니다.</strong>다른 영역이나 학교를 골라 보세요.';
+  } else empty.hidden = true;
+}
+
+function open(i){
+  const c = state.cases[i]; if (!c) return;
+  const a = areaOf(c), img = safePath(c.image), pdf = safePath(c.pdf), ppt = safePath(c.ppt), video = safeUrl(c.video);
+  $('#dTags').innerHTML = `<span class="tag area" style="--k:${a.c}">${a.k}. ${a.name}</span><span class="tag">${esc(c.school)}</span>`;
+  $('#dTitle').textContent = c.title;
+  $('#dTeam').textContent = c.team;
+  $('#dBody').innerHTML = `
+    ${img ? `<img class="hero-img" src="${esc(img)}" alt="${esc(c.title)} 대표 이미지">` : ''}
+    <dl class="meta">
+      <dt>대회</dt><dd>${esc(c.contest)}</dd>
+      <dt>결과</dt><dd><b>${esc(c.result)}</b></dd>
+      ${c.date ? `<dt>수상일</dt><dd>${esc(c.date)}</dd>` : ''}
+      ${c.host ? `<dt>주관</dt><dd>${esc(c.host)}</dd>` : ''}
+      ${c.teacher ? `<dt>지도교사</dt><dd>${esc(c.teacher)}</dd>` : ''}
+    </dl>
+    <h4>작품 소개</h4><p>${esc(c.summary)}</p>
+    ${c.process ? `<h4>탐구 과정</h4><p>${esc(c.process)}</p>` : ''}
+    <div class="links">
+      ${pdf ? `<a class="primary" href="${esc(pdf)}" target="_blank" rel="noopener">보고서·포스터 PDF 보기</a>` : ''}
+      ${ppt ? `<a href="${esc(ppt)}" download>발표 자료 내려받기</a>` : ''}
+      ${video ? `<a href="${esc(video)}" target="_blank" rel="noopener">영상·시연 보기</a>` : ''}
+    </div>`;
+  $('#dlg').showModal();
+}
+
+$('#grid').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) open(+b.dataset.i); });
+$('#dClose').addEventListener('click', () => $('#dlg').close());
+$('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
+
+chips();
+fetch('data/cases.json?t=' + Date.now())
+  .then(r => r.ok ? r.json() : {cases: []})
+  .catch(() => ({cases: []}))
+  .then(d => {
+    state.cases = Array.isArray(d.cases) ? d.cases : [];
+    if (safeUrl(d.formUrl)) { const f = $('#formLink'); f.href = d.formUrl; f.hidden = false; }
+    if (d.updated) $('#updated').textContent = ` · 마지막 갱신 ${d.updated.slice(0, 16).replace('T', ' ')}`;
+    render();
+  });
+</script>
+</body>
+</html>
