@@ -47,8 +47,18 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s}
   .card:hover,.card:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(19,85,58,.12);outline:none}
-  .thumb{aspect-ratio:16/10;background:var(--k);display:grid;place-items:center;color:#fff;font-size:44px;font-weight:900;overflow:hidden}
+  .thumb{aspect-ratio:16/10;background:var(--k);display:grid;place-items:center;color:#fff;font-size:44px;font-weight:900;overflow:hidden;position:relative}
   .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb.gen{background:linear-gradient(135deg,var(--k),color-mix(in srgb,var(--k) 55%,#0b1a12));display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:2px;padding:16px 18px;font-size:inherit;font-weight:400;text-align:left}
+  .gen .letter{position:absolute;right:14px;top:2px;font-size:76px;font-weight:900;opacity:.16;line-height:1.1}
+  .gen .medal{font-size:13px;letter-spacing:.04em;opacity:.85}
+  .gen .res{font-size:19px;font-weight:900;line-height:1.3;word-break:keep-all}
+  .gen .con{font-size:12.5px;opacity:.85;line-height:1.4;word-break:keep-all}
+  .play{position:absolute;inset:0;display:grid;place-items:center}
+  .play::before{content:"";width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l8 5-8 5z' fill='%23fff'/%3E%3C/svg%3E") center/30px no-repeat}
+  .kinds{position:absolute;left:10px;top:10px;display:flex;gap:4px}
+  .kinds span{font-size:11px;font-weight:700;background:rgba(255,255,255,.92);color:var(--ink);border-radius:5px;padding:1px 6px}
+  .kinds span.wait{background:rgba(0,0,0,.35);color:#fff;font-weight:500}
   .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
   .tags{display:flex;gap:6px;flex-wrap:wrap}
   .tag{font-size:12px;border-radius:6px;padding:1px 8px;background:#eef3f0;color:var(--muted)}
@@ -61,14 +71,25 @@
   .empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:48px 20px;text-align:center;color:var(--muted)}
   .empty strong{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
 
-  dialog{border:0;border-radius:16px;padding:0;width:min(860px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  dialog{border:0;border-radius:16px;padding:0;width:min(960px,96vw);max-height:94vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .viewer{margin:0 0 18px}
+  .vtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .vtabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--muted)}
+  .vtabs button[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+  .vpane{border-radius:10px;overflow:hidden;background:#f0f3f1}
+  .vpane img{display:block;width:100%;max-height:70vh;object-fit:contain;cursor:zoom-in}
+  .vpane iframe{display:block;width:100%;height:70vh;border:0;background:#fff}
+  .vpane.video iframe{height:auto;aspect-ratio:16/9}
+  .vnote{font-size:13px;color:var(--muted);margin-top:6px}
+  .vnote a{color:var(--green);font-weight:700}
+  .pending{background:#f6f8f6;border:1px dashed var(--line);border-radius:10px;padding:14px 16px;font-size:14px;color:var(--muted);margin:0 0 16px}
+  .pending a{color:var(--green);font-weight:700}
   dialog::backdrop{background:rgba(10,30,20,.55)}
   .dlg{display:flex;flex-direction:column;max-height:92vh}
   .dlg-head{padding:20px 24px 14px;border-bottom:1px solid var(--line);position:relative}
   .dlg-head h2{margin:6px 0 2px;font-size:22px;line-height:1.35}
   .close{position:absolute;top:12px;right:12px;border:0;background:#eef3f0;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
   .dlg-body{overflow:auto;padding:18px 24px 24px}
-  .dlg-body img.hero-img{width:100%;border-radius:10px;margin-bottom:16px;max-height:420px;object-fit:contain;background:#f0f3f1}
   .meta{display:grid;grid-template-columns:90px 1fr;gap:4px 12px;font-size:14px;margin:0 0 16px}
   .meta dt{color:var(--muted)}
   .meta dd{margin:0}
@@ -152,6 +173,12 @@ const areaOf = c => AREAS.find(a => (c.area || '').trim().startsWith(a.k)) || AR
 const short = s => (s || '').replace('등학교', '');
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 const safePath = p => /^cases\/[\w-]+\/[\w.-]+$/.test(p || '') ? p : '';
+// 유튜브 주소에서 영상 ID를 뽑는다 (watch, youtu.be, shorts, embed 모두)
+const ytId = u => ((u || '').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/) || [])[1] || '';
+// 카드 썸네일: 자동 썸네일 → 대표 이미지 → 유튜브 썸네일 → (없으면 글자 썸네일)
+const thumbOf = c => safePath(c.thumb) || safePath(c.image) ||
+  (ytId(c.video) ? `https://i.ytimg.com/vi/${ytId(c.video)}/hqdefault.jpg` : '');
+const isPublicHost = () => location.protocol === 'https:' && !/^(localhost|127\.)/.test(location.hostname);
 
 function chips(){
   const box = $('#areaChips');
@@ -172,16 +199,39 @@ function chips(){
   $('#q').addEventListener('input', e => { state.q = e.target.value.trim().toLowerCase(); render(); });
 }
 
+function kinds(c){
+  const k = [];
+  if (safePath(c.pdf)) k.push('PDF');
+  if (safePath(c.ppt)) k.push('발표');
+  if (safeUrl(c.video)) k.push('영상');
+  return k.length ? k.map(x => `<span>${x}</span>`).join('') : (c.seed ? '<span class="wait">자료 준비 중</span>' : '');
+}
+
+function thumbHtml(c, a){
+  const src = thumbOf(c);
+  if (src) return `<div class="thumb"><img src="${esc(src)}" alt="" loading="lazy"
+      onerror="this.parentNode.classList.add('broken');this.remove()">
+      ${!safePath(c.thumb) && !safePath(c.image) && ytId(c.video) ? '<span class="play"></span>' : ''}
+      <div class="kinds">${kinds(c)}</div></div>`;
+  return `<div class="thumb gen"><span class="letter">${a.k}</span>
+      <div class="kinds">${kinds(c)}</div>
+      <span class="medal">🏅 ${esc(short(c.school))} · ${esc(c.team)}</span>
+      <span class="res">${esc(c.result)}</span>
+      <span class="con">${esc(c.contest)}</span></div>`;
+}
+
 function render(){
-  const list = state.cases.filter(c =>
+  // 학생이 제출한 사례가 게시되면, 그 사례가 대신하는 기본 카드는 숨긴다
+  const replaced = new Set(state.cases.map(c => c.replaces).filter(Boolean));
+  const list = state.cases.filter(c => !replaced.has(c.id) &&
     (!state.school || c.school === state.school) &&
     (!state.area || areaOf(c).k === state.area) &&
     (!state.q || [c.title, c.contest, c.team, c.result, c.summary].join(' ').toLowerCase().includes(state.q)));
   $('#count').textContent = `${list.length}건`;
-  $('#grid').innerHTML = list.map((c, i) => {
-    const a = areaOf(c), img = safePath(c.image);
+  $('#grid').innerHTML = list.map(c => {
+    const a = areaOf(c);
     return `<button class="card" data-i="${state.cases.indexOf(c)}" style="--k:${a.c}">
-      <div class="thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : a.k}</div>
+      ${thumbHtml(c, a)}
       <div class="body">
         <div class="tags"><span class="tag area">${a.k}. ${a.name}</span><span class="tag">${esc(short(c.school))}</span></div>
         <h3>${esc(c.title)}</h3>
@@ -202,11 +252,39 @@ function render(){
 function open(i){
   const c = state.cases[i]; if (!c) return;
   const a = areaOf(c), img = safePath(c.image), pdf = safePath(c.pdf), ppt = safePath(c.ppt), video = safeUrl(c.video);
+  const yt = ytId(video), pptExt = (ppt.split('.').pop() || '').toLowerCase();
+  // 볼 수 있는 자료마다 탭을 하나씩 만든다
+  const views = [];
+  if (img) views.push({k:'img', label:'대표 이미지', html:
+    `<div class="vpane"><a href="${esc(img)}" target="_blank" rel="noopener"><img src="${esc(img)}" alt="${esc(c.title)} 대표 이미지"></a></div>`});
+  if (pdf) views.push({k:'pdf', label:'보고서·포스터', html:
+    `<div class="vpane"><iframe src="${esc(pdf)}#view=FitH" title="보고서·포스터 PDF"></iframe></div>
+     <div class="vnote">화면에 보이지 않으면 <a href="${esc(pdf)}" target="_blank" rel="noopener">PDF를 새 창에서 열기</a></div>`});
+  if (ppt) {
+    const abs = new URL(ppt, location.href).href;
+    const embed = pptExt === 'pdf' ? esc(ppt)
+      : (isPublicHost() ? 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(abs) : '');
+    views.push({k:'ppt', label:'발표 자료', html: embed
+      ? `<div class="vpane"><iframe src="${embed}" title="발표 자료" allowfullscreen></iframe></div>
+         <div class="vnote"><a href="${esc(ppt)}" download>발표 자료 내려받기</a></div>`
+      : `<div class="pending">발표 자료 미리보기는 공개 웹페이지에서 열립니다. <a href="${esc(ppt)}" download>발표 자료 내려받기</a></div>`});
+  }
+  if (video) views.push({k:'video', label:'영상·시연', html: yt
+    ? `<div class="vpane video"><iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="영상·시연"
+         allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
+    : `<div class="pending">이 영상은 다른 사이트에 있습니다. <a href="${esc(video)}" target="_blank" rel="noopener">영상·시연 보기</a></div>`});
+
   $('#dTags').innerHTML = `<span class="tag area" style="--k:${a.c}">${a.k}. ${a.name}</span><span class="tag">${esc(c.school)}</span>`;
   $('#dTitle').textContent = c.title;
   $('#dTeam').textContent = c.team;
+  const form = safeUrl(state.formUrl);
   $('#dBody').innerHTML = `
-    ${img ? `<img class="hero-img" src="${esc(img)}" alt="${esc(c.title)} 대표 이미지">` : ''}
+    ${views.length ? `<div class="viewer">
+      ${views.length > 1 ? `<div class="vtabs" role="tablist">${views.map((v, j) =>
+        `<button role="tab" data-v="${j}" aria-selected="${j === 0}">${v.label}</button>`).join('')}</div>` : ''}
+      <div id="vbox">${views[0].html}</div></div>` : ''}
+    ${!views.length && c.seed ? `<div class="pending">이 수상작의 작품 소개와 보고서·발표 자료는 학생들이 설문으로 제출하면
+      지도교사 확인 뒤 이곳에 썸네일과 함께 올라옵니다.${form ? ` <a href="${esc(form)}" target="_blank" rel="noopener">사례 제출하기 →</a>` : ''}</div>` : ''}
     <dl class="meta">
       <dt>대회</dt><dd>${esc(c.contest)}</dd>
       <dt>결과</dt><dd><b>${esc(c.result)}</b></dd>
@@ -214,18 +292,25 @@ function open(i){
       ${c.host ? `<dt>주관</dt><dd>${esc(c.host)}</dd>` : ''}
       ${c.teacher ? `<dt>지도교사</dt><dd>${esc(c.teacher)}</dd>` : ''}
     </dl>
-    <h4>작품 소개</h4><p>${esc(c.summary)}</p>
+    ${c.summary ? `<h4>작품 소개</h4><p>${esc(c.summary)}</p>` : ''}
     ${c.process ? `<h4>탐구 과정</h4><p>${esc(c.process)}</p>` : ''}
     <div class="links">
-      ${pdf ? `<a class="primary" href="${esc(pdf)}" target="_blank" rel="noopener">보고서·포스터 PDF 보기</a>` : ''}
+      ${pdf ? `<a class="primary" href="${esc(pdf)}" target="_blank" rel="noopener">PDF 새 창에서 보기</a>` : ''}
       ${ppt ? `<a href="${esc(ppt)}" download>발표 자료 내려받기</a>` : ''}
-      ${video ? `<a href="${esc(video)}" target="_blank" rel="noopener">영상·시연 보기</a>` : ''}
+      ${video ? `<a href="${esc(video)}" target="_blank" rel="noopener">영상 원본 보기</a>` : ''}
     </div>`;
+  const tabs = $('#dBody').querySelector('.vtabs');
+  if (tabs) tabs.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
+    $('#vbox').innerHTML = views[+b.dataset.v].html;
+  });
   $('#dlg').showModal();
 }
 
 $('#grid').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) open(+b.dataset.i); });
 $('#dClose').addEventListener('click', () => $('#dlg').close());
+$('#dlg').addEventListener('close', () => { $('#dBody').innerHTML = ''; }); // 닫으면 영상 재생도 멈춘다
 $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
 
 chips();
@@ -234,6 +319,7 @@ fetch('data/cases.json?t=' + Date.now())
   .catch(() => ({cases: []}))
   .then(d => {
     state.cases = Array.isArray(d.cases) ? d.cases : [];
+    state.formUrl = d.formUrl || '';
     if (safeUrl(d.formUrl)) { const f = $('#formLink'); f.href = d.formUrl; f.hidden = false; }
     if (d.updated) $('#updated').textContent = ` · 마지막 갱신 ${d.updated.slice(0, 16).replace('T', ' ')}`;
     render();

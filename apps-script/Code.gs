@@ -4,6 +4,8 @@
  * 흐름
  *   학생이 구글 설문 제출 → 응답 시트에 한 줄 추가(게시 상태: 대기)
  *   → 교사가 시트의 「게시」 칸을 체크 → 파일과 내용이 GitHub 저장소로 올라감
+ *     (대표 이미지 → PDF 첫 쪽 → PPT 첫 장 순으로 카드 썸네일을 자동으로 만듦,
+ *      미리 넣어 둔 같은 작품의 기본 카드가 있으면 그 카드를 대신함)
  *   → GitHub Pages 웹페이지(data/cases.json)를 읽어 1~2분 뒤 화면에 뜸
  *   → 체크를 끄면 웹페이지에서 내려감
  *
@@ -181,13 +183,19 @@ function publishRow_(sheet, row) {
       process: str_(v[Q.PROCESS]),
       teacher: str_(v[Q.TEACHER]),
       video: /^https?:\/\//.test(str_(v[Q.VIDEO])) ? str_(v[Q.VIDEO]) : '',
-      image: '', pdf: '', ppt: '',
+      image: '', thumb: '', pdf: '', ppt: '',
     };
-    c.image = uploadFromCell_(findVal_(v, Q.IMAGE), id, 'image');
-    c.pdf = uploadFromCell_(findVal_(v, Q.PDF), id, 'report');
-    c.ppt = uploadFromCell_(findVal_(v, Q.PPT), id, 'slides');
+    const cells = { image: findVal_(v, Q.IMAGE), pdf: findVal_(v, Q.PDF), ppt: findVal_(v, Q.PPT) };
+    c.image = uploadFromCell_(cells.image, id, 'image');
+    c.pdf = uploadFromCell_(cells.pdf, id, 'report');
+    c.ppt = uploadFromCell_(cells.ppt, id, 'slides');
+    // 썸네일: 대표 이미지 → 보고서 PDF 첫 쪽 → 발표 자료 첫 장 순서로 자동 생성
+    c.thumb = makeThumb_([cells.image, cells.pdf, cells.ppt], id);
 
     const data = readCases_();
+    // 미리 넣어 둔 기본 사례(예: FINDER 수상 실적)와 같은 작품이면 그 자리를 대신한다
+    const seed = matchSeed_(data.cases, c);
+    if (seed) c.replaces = seed.id;
     data.cases = data.cases.filter(x => x.id !== id).concat([c]);
     data.formUrl = prop_('FORM_URL') || data.formUrl || '';
     writeCases_(data, '사례 게시: ' + c.title);
@@ -222,11 +230,16 @@ function unpublishRow_(sheet, row) {
   }
 }
 
+function fileId_(cell) {
+  const m = String(cell || '').match(/[-\w]{25,}/);
+  return m ? m[0] : '';
+}
+
 /** 응답 칸의 드라이브 링크(첫 파일)를 GitHub에 올리고 웹 경로를 돌려준다. */
 function uploadFromCell_(cell, id, base) {
-  const m = String(cell || '').match(/[-\w]{25,}/);
-  if (!m) return '';
-  const file = DriveApp.getFileById(m[0]);
+  const fid = fileId_(cell);
+  if (!fid) return '';
+  const file = DriveApp.getFileById(fid);
   if (file.getSize() > CFG.MAX_FILE_MB * 1024 * 1024) {
     throw new Error(file.getName() + ' 파일이 ' + CFG.MAX_FILE_MB + 'MB보다 큽니다.');
   }
@@ -234,6 +247,49 @@ function uploadFromCell_(cell, id, base) {
   const path = CFG.FILE_DIR + '/' + id + '/' + base + '.' + ext;
   putFile_(path, Utilities.base64Encode(file.getBlob().getBytes()), '파일: ' + path);
   return path;
+}
+
+/**
+ * 올라온 파일 가운데 처음으로 썸네일을 얻을 수 있는 것으로 카드용 썸네일(가로 800px)을 만든다.
+ * 구글 드라이브가 이미지·PDF·PPT의 첫 화면을 그려 둔 미리보기를 쓰므로 따로 설정할 것이 없다.
+ */
+function makeThumb_(cells, id) {
+  for (let i = 0; i < cells.length; i++) {
+    const fid = fileId_(cells[i]);
+    if (!fid) continue;
+    const blob = driveThumb_(fid);
+    if (!blob || !blob.getBytes().length) continue;
+    const ext = /png/i.test(blob.getContentType() || '') ? 'png' : 'jpg';
+    const path = CFG.FILE_DIR + '/' + id + '/thumb.' + ext;
+    putFile_(path, Utilities.base64Encode(blob.getBytes()), '썸네일: ' + path);
+    return path;
+  }
+  return '';
+}
+
+function driveThumb_(fid) {
+  const auth = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
+  try {
+    const meta = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + fid +
+      '?fields=thumbnailLink&supportsAllDrives=true', { headers: auth, muteHttpExceptions: true });
+    const link = meta.getResponseCode() === 200 ? JSON.parse(meta.getContentText()).thumbnailLink : '';
+    if (link) {
+      const res = UrlFetchApp.fetch(link.replace(/=s\d+$/, '=w800'), { headers: auth, muteHttpExceptions: true });
+      if (res.getResponseCode() === 200) return res.getBlob();
+    }
+  } catch (err) { /* 아래 방법으로 다시 시도 */ }
+  try { return DriveApp.getFileById(fid).getThumbnail(); } catch (err) { return null; }
+}
+
+/** 학교·팀·대회(·상)가 같은 기본 사례를 찾는다. 대회명은 학생마다 조금씩 다르게 적으므로 느슨하게 비교한다. */
+function matchSeed_(cases, c) {
+  const norm = s => String(s || '').toLowerCase()
+    .replace(/20\d\d(학년도)?/g, '').replace(/제\s*\d+\s*회/g, '')
+    .replace(/[\s·()\[\],.\-_'"\/]/g, '');
+  const near = (a, b) => { a = norm(a); b = norm(b); return !!a && !!b && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0); };
+  const cand = cases.filter(x => x.seed && x.school === c.school && near(x.team, c.team) && near(x.contest, c.contest));
+  const same = cand.filter(x => norm(x.result).slice(0, 2) === norm(c.result).slice(0, 2));
+  return same[0] || (cand.length === 1 ? cand[0] : null);
 }
 
 /* ───────────────────────── 4. GitHub ───────────────────────── */
